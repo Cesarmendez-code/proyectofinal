@@ -1,0 +1,140 @@
+﻿@page "/tickets/create"
+@using Auto_Lavado.Frontend
+@using LavadoAuto.Aplication.Dtos
+@inject TicketService TicketService
+@inject ClienteService ClienteService
+@inject EmpleadoService EmpleadoService
+@inject VehiculoService VehiculoService
+@inject ServicioService ServicioService
+@inject NavigationManager Nav
+
+<h3>Nuevo Ticket</h3>
+
+@if (clientes == null || empleados == null || vehiculos == null || servicios == null)
+{
+    <p>Cargando datos...</p>
+}
+else
+{
+    <EditForm Model="ticket" OnValidSubmit="Save">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label>Fecha:</label>
+            <InputDate class="form-control" @bind-Value="ticket.Fecha" />
+        </div>
+
+        <div class="mb-3">
+            <label>Cliente:</label>
+            <InputSelect class="form-control" @bind-Value="ticket.IdCliente">
+                <option value="0">Seleccione un cliente</option>
+                @foreach (var c in clientes)
+                {
+                    <option value="@c.IdCliente">@c.Nombre - @c.Telefono</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="mb-3">
+            <label>Empleado:</label>
+            <InputSelect class="form-control" @bind-Value="ticket.IdEmpleado">
+                <option value="0">Seleccione un empleado</option>
+                @foreach (var e in empleados)
+                {
+                    <option value="@e.IdEmpleado">@e.Nombre - @e.Puesto</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="mb-3">
+            <label>Vehículo:</label>
+            <InputSelect class="form-control" @bind-Value="ticket.IdVehiculo">
+                <option value="0">Seleccione un vehículo</option>
+                @foreach (var v in vehiculos)
+                {
+                    <option value="@v.IdVehiculo">@v.Placa - @v.Marca @v.Modelo</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="mb-3">
+            <label>Servicio:</label>
+            <InputSelect class="form-control" @bind-Value="ticket.IdServicio" @onchange="OnServicioChanged">
+                <option value="0">Seleccione un servicio</option>
+                @foreach (var s in servicios)
+                {
+                    <option value="@s.IdServicio">@s.Nombre - @s.Tipo - @s.Precio.ToString("C")</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="mb-3">
+            <label>Total:</label>
+            <InputNumber class="form-control" @bind-Value="ticket.Total" />
+        </div>
+
+        <button class="btn btn-primary" type="submit">Guardar</button>
+        <button class="btn btn-secondary" type="button" @onclick="Cancel">Cancelar</button>
+    </EditForm>
+}
+
+@code {
+    TicketDto ticket = new() { Fecha = DateTime.Now };
+    List<ClienteDTO> clientes;
+    List<EmpleadoDto> empleados;
+    List<VehiculoDto> vehiculos;
+    List<ServicioDto> servicios;
+
+    protected override async Task OnInitializedAsync()
+    {
+        clientes = await ClienteService.GetAllAsync();
+        empleados = await EmpleadoService.GetAllAsync();
+        vehiculos = await VehiculoService.GetAllAsync();
+        servicios = await ServicioService.GetAllAsync();
+    }
+
+    void OnServicioChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int servicioId))
+        {
+            var servicio = servicios.FirstOrDefault(s => s.IdServicio == servicioId);
+            if (servicio != null)
+            {
+                ticket.Total = servicio.Precio; // Calcula automáticamente
+            }
+        }
+    }
+
+    async Task Save()
+    {
+        if (ticket.IdCliente == 0 || ticket.IdEmpleado == 0 || ticket.IdVehiculo == 0 || ticket.IdServicio == 0)
+        {
+            Console.WriteLine("Faltan campos obligatorios.");
+            return;
+        }
+
+        // Solo enviar los campos necesarios al API
+        var ticketToSend = new TicketDto
+        {
+            Fecha = ticket.Fecha,
+            Total = ticket.Total,
+            IdCliente = ticket.IdCliente,
+            IdEmpleado = ticket.IdEmpleado,
+            IdVehiculo = ticket.IdVehiculo,
+            IdServicio = ticket.IdServicio
+        };
+
+        var success = await TicketService.CreateAsync(ticketToSend);
+        if (success)
+        {
+            Nav.NavigateTo("/tickets");
+        }
+        else
+        {
+            Console.WriteLine("No se pudo guardar el ticket.");
+        }
+    }
+
+    void Cancel() => Nav.NavigateTo("/tickets");
+}

@@ -1,0 +1,57 @@
+﻿@page "/servicios/create"
+@using Auto_Lavado.Frontend
+@using LavadoAuto.Aplication.Dtos
+@inject ServicioService ServicioService
+@inject NavigationManager Nav
+
+<h3>Nuevo Servicio</h3>
+
+<EditForm Model="servicio" OnValidSubmit="Save">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label>Nombre:</label>
+        <InputText class="form-control" @bind-Value="servicio.Nombre" />
+    </div>
+
+    <div class="mb-3">
+        <label>Tipo:</label>
+        <InputText class="form-control" @bind-Value="servicio.Tipo" />
+    </div>
+
+    <div class="mb-3">
+        <label>Precio:</label>
+        <InputNumber class="form-control" @bind-Value="servicio.Precio" />
+    </div>
+
+    <div class="mb-3">
+        <label>Duración Estimada (HH:MM):</label>
+        <InputText type="time" class="form-control" @bind-Value="duracionString" />
+    </div>
+
+    <button class="btn btn-primary" type="submit">Guardar</button>
+    <button class="btn btn-secondary" type="button" @onclick="Cancel">Cancelar</button>
+</EditForm>
+
+@code {
+    ServicioDto servicio = new();
+    string duracionString = "00:00";
+
+    async Task Save()
+    {
+        // Convertir string (HH:MM) a TimeSpan
+        if (TimeSpan.TryParse(duracionString, out var duracion))
+        {
+            servicio.DuracionEstimada = duracion;
+        }
+
+        await ServicioService.CreateAsync(servicio);
+        Nav.NavigateTo("/servicios");
+    }
+
+    void Cancel()
+    {
+        Nav.NavigateTo("/servicios");
+    }
+}

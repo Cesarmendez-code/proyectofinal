@@ -1,0 +1,60 @@
+﻿@page "/vehiculos/edit/{id:int}"
+@using Auto_Lavado.Frontend
+@using LavadoAuto.Aplication.Dtos
+@inject VehiculoService VehiculoService
+@inject NavigationManager Nav
+
+<h3>Editar Vehículo</h3>
+
+@if (vehiculo == null)
+{
+    <p>Cargando vehículo...</p>
+}
+else
+{
+    <EditForm Model="vehiculo" OnValidSubmit="Save">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label>Placa:</label>
+            <InputText class="form-control" @bind-Value="vehiculo.Placa" />
+        </div>
+
+        <div class="mb-3">
+            <label>Marca:</label>
+            <InputText class="form-control" @bind-Value="vehiculo.Marca" />
+        </div>
+
+        <div class="mb-3">
+            <label>Modelo:</label>
+            <InputText class="form-control" @bind-Value="vehiculo.Modelo" />
+        </div>
+
+        <div class="mb-3">
+            <label>Tipo:</label>
+            <InputText class="form-control" @bind-Value="vehiculo.Tipo" />
+        </div>
+
+        <button class="btn btn-primary" type="submit">Guardar Cambios</button>
+        <button class="btn btn-secondary" type="button" @onclick="Cancel">Cancelar</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int id { get; set; }
+    VehiculoDto? vehiculo;
+
+    protected override async Task OnInitializedAsync()
+    {
+        vehiculo = await VehiculoService.GetByIdAsync(id);
+    }
+
+    async Task Save()
+    {
+        await VehiculoService.UpdateAsync(id, vehiculo);
+        Nav.NavigateTo("/vehiculos");
+    }
+
+    void Cancel() => Nav.NavigateTo("/vehiculos");
+}

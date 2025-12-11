@@ -1,0 +1,63 @@
+﻿@page "/vehiculos"
+@using Auto_Lavado.Frontend
+@using LavadoAuto.Aplication.Dtos
+@inject VehiculoService VehiculoService
+@inject NavigationManager Nav
+
+<h3>Vehículos</h3>
+
+<button class="btn btn-primary mb-3" @onclick="Create">Nuevo Vehículo</button>
+
+@if (vehiculos == null)
+{
+    <p>Cargando vehículos...</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Placa</th>
+                <th>Marca</th>
+                <th>Modelo</th>
+                <th>Tipo</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in vehiculos)
+            {
+                <tr>
+                    <td>@v.IdVehiculo</td>
+                    <td>@v.Placa</td>
+                    <td>@v.Marca</td>
+                    <td>@v.Modelo</td>
+                    <td>@v.Tipo</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" @onclick="() => Edit(v.IdVehiculo)">Editar</button>
+                        <button class="btn btn-danger btn-sm" @onclick="() => Delete(v.IdVehiculo)">Eliminar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    List<VehiculoDto> vehiculos;
+
+    protected override async Task OnInitializedAsync()
+    {
+        vehiculos = await VehiculoService.GetAllAsync();
+    }
+
+    void Create() => Nav.NavigateTo("/vehiculos/create");
+    void Edit(int id) => Nav.NavigateTo($"/vehiculos/edit/{id}");
+
+    async Task Delete(int id)
+    {
+        await VehiculoService.DeleteAsync(id);
+        vehiculos = await VehiculoService.GetAllAsync();
+    }
+}

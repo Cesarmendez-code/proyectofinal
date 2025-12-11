@@ -1,0 +1,42 @@
+﻿@page "/empleados/create"
+@using Auto_Lavado.Frontend
+@using LavadoAuto.Aplication.Dtos
+@inject EmpleadoService EmpleadoService
+@inject NavigationManager Nav
+
+<h3>Nuevo Empleado</h3>
+
+<EditForm Model="empleado" OnValidSubmit="Save">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label>Nombre:</label>
+        <InputText class="form-control" @bind-Value="empleado.Nombre" />
+    </div>
+
+    <div class="mb-3">
+        <label>Puesto:</label>
+        <InputText class="form-control" @bind-Value="empleado.Puesto" />
+    </div>
+
+    <div class="mb-3">
+        <label>Sueldo Por Hora:</label>
+        <InputNumber class="form-control" @bind-Value="empleado.SueldoPorHora" />
+    </div>
+
+    <button class="btn btn-primary" type="submit">Guardar</button>
+    <button class="btn btn-secondary" type="button" @onclick="Cancel">Cancelar</button>
+</EditForm>
+
+@code {
+    EmpleadoDto empleado = new();
+
+    async Task Save()
+    {
+        await EmpleadoService.CreateAsync(empleado);
+        Nav.NavigateTo("/empleados");
+    }
+
+    void Cancel() => Nav.NavigateTo("/empleados");
+}

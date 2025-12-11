@@ -1,0 +1,79 @@
+﻿@page "/tickets/view/{id:int}"
+@using Auto_Lavado.Frontend
+@using LavadoAuto.Aplication.Dtos
+@inject TicketService TicketService
+@inject NavigationManager Nav
+
+<h3>Detalle del Ticket #@id</h3>
+
+@if (ticket == null)
+{
+    <p>Cargando ticket...</p>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Información del Ticket</h5>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Fecha:</strong> @ticket.Fecha.ToString("dd/MM/yyyy HH:mm")
+                </div>
+                <div class="col-md-6">
+                    <strong>Total:</strong> @ticket.Total.ToString("C")
+                </div>
+            </div>
+
+            <hr />
+
+            <h6>Cliente</h6>
+            <p>
+                <strong>Nombre:</strong> @ticket.NombreCliente<br />
+                <strong>Teléfono:</strong> @ticket.TelefonoCliente
+            </p>
+
+            <hr />
+
+            <h6>Empleado</h6>
+            <p>
+                <strong>Nombre:</strong> @ticket.NombreEmpleado<br />
+                <strong>Puesto:</strong> @ticket.PuestoEmpleado
+            </p>
+
+            <hr />
+
+            <h6>Vehículo</h6>
+            <p>
+                <strong>Placa:</strong> @ticket.PlacaVehiculo<br />
+                <strong>Marca:</strong> @ticket.MarcaVehiculo<br />
+                <strong>Modelo:</strong> @ticket.ModeloVehiculo
+            </p>
+
+            <hr />
+
+            <h6>Servicio</h6>
+            <p>
+                <strong>Nombre:</strong> @ticket.NombreServicio<br />
+                <strong>Tipo:</strong> @ticket.TipoServicio<br />
+                <strong>Precio:</strong> @ticket.PrecioServicio.ToString("C")
+            </p>
+
+            <button class="btn btn-primary" @onclick="Back">Volver</button>
+            <button class="btn btn-warning" @onclick="Edit">Editar</button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int id { get; set; }
+    TicketDto? ticket;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ticket = await TicketService.GetByIdAsync(id);
+    }
+
+    void Back() => Nav.NavigateTo("/tickets");
+    void Edit() => Nav.NavigateTo($"/tickets/edit/{id}");
+}

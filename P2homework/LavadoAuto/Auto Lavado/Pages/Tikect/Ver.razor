@@ -1,0 +1,71 @@
+﻿@page "/tickets"
+@using Auto_Lavado.Frontend
+@using LavadoAuto.Aplication.Dtos
+@inject TicketService TicketService
+@inject NavigationManager Nav
+
+<h3>Tickets</h3>
+
+<button class="btn btn-primary mb-3" @onclick="Create">Nuevo Ticket</button>
+
+@if (tickets == null)
+{
+    <p>Cargando tickets...</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Empleado</th>
+                <th>Vehículo</th>
+                <th>Servicio</th>
+                <th>Precio</th>
+                <th>Total</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var t in tickets)
+            {
+                <tr>
+                    <td>@t.IdTicket</td>
+                    <td>@t.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@t.NombreCliente</td>
+                    <td>@t.NombreEmpleado</td>
+                    <td>@t.PlacaVehiculo - @t.MarcaVehiculo @t.ModeloVehiculo</td>
+                    <td>@t.NombreServicio (@t.TipoServicio)</td>
+                    <td>@t.PrecioServicio.ToString("C")</td>
+                    <td>@t.Total.ToString("C")</td>
+                    <td>
+                        <button class="btn btn-info btn-sm" @onclick="() => View(t.IdTicket)">Ver</button>
+                        <button class="btn btn-warning btn-sm" @onclick="() => Edit(t.IdTicket)">Editar</button>
+                        <button class="btn btn-danger btn-sm" @onclick="() => Delete(t.IdTicket)">Eliminar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    List<TicketDto> tickets;
+
+    protected override async Task OnInitializedAsync()
+    {
+        tickets = await TicketService.GetAllAsync();
+    }
+
+    void Create() => Nav.NavigateTo("/tickets/create");
+    void View(int id) => Nav.NavigateTo($"/tickets/view/{id}");
+    void Edit(int id) => Nav.NavigateTo($"/tickets/edit/{id}");
+
+    async Task Delete(int id)
+    {
+        await TicketService.DeleteAsync(id);
+        tickets = await TicketService.GetAllAsync();
+    }
+}

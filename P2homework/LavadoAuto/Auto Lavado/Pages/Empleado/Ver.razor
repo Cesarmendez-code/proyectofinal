@@ -1,0 +1,61 @@
+﻿@page "/empleados"
+@using Auto_Lavado.Frontend
+@using LavadoAuto.Aplication.Dtos
+@inject EmpleadoService EmpleadoService
+@inject NavigationManager Nav
+
+<h3>Empleados</h3>
+
+<button class="btn btn-primary mb-3" @onclick="Create">Nuevo Empleado</button>
+
+@if (empleados == null)
+{
+    <p>Cargando empleados...</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Puesto</th>
+                <th>Sueldo Por Hora</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var e in empleados)
+            {
+                <tr>
+                    <td>@e.IdEmpleado</td>
+                    <td>@e.Nombre</td>
+                    <td>@e.Puesto</td>
+                    <td>@e.SueldoPorHora.ToString("C")</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" @onclick="() => Edit(e.IdEmpleado)">Editar</button>
+                        <button class="btn btn-danger btn-sm" @onclick="() => Delete(e.IdEmpleado)">Eliminar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    List<EmpleadoDto> empleados;
+
+    protected override async Task OnInitializedAsync()
+    {
+        empleados = await EmpleadoService.GetAllAsync();
+    }
+
+    void Create() => Nav.NavigateTo("/empleados/create");
+    void Edit(int id) => Nav.NavigateTo($"/empleados/edit/{id}");
+
+    async Task Delete(int id)
+    {
+        await EmpleadoService.DeleteAsync(id);
+        empleados = await EmpleadoService.GetAllAsync();
+    }
+}

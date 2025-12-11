@@ -1,0 +1,60 @@
+﻿@page "/clientes"
+@using Auto_Lavado.Frontend
+@using LavadoAuto.Aplication.Dtos
+@inject ClienteService ClienteService
+@inject NavigationManager Nav
+
+<h3>Clientes</h3>
+<button class="btn btn-primary mb-3" @onclick="Create">Nuevo Cliente</button>
+
+@if (clientes == null)
+{
+    <p>Cargando clientes...</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Puntos Fidelidad</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in clientes)
+            {
+                <tr>
+                    <td>@c.IdCliente</td>
+                    <td>@c.Nombre</td>
+                    <td>@c.Telefono</td>
+                    <td>@c.PuntosFidelidad</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" @onclick="() => Edit(c.IdCliente)">Editar</button>
+                        <button class="btn btn-danger btn-sm" @onclick="() => Delete(c.IdCliente)">Eliminar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    List<ClienteDTO> clientes;
+
+    protected override async Task OnInitializedAsync()
+    {
+        clientes = await ClienteService.GetAllAsync();
+    }
+
+    void Create() => Nav.NavigateTo("/clientes/create");
+    void Edit(int id) => Nav.NavigateTo($"/clientes/edit/{id}");
+
+    async Task Delete(int id)
+    {
+        await ClienteService.DeleteAsync(id);
+        clientes = await ClienteService.GetAllAsync();
+    }
+}

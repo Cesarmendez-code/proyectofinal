@@ -1,0 +1,71 @@
+﻿@page "/vehiculos/create"
+@using Auto_Lavado.Frontend
+@using LavadoAuto.Aplication.Dtos
+@inject VehiculoService VehiculoService
+@inject ClienteService ClienteService
+@inject NavigationManager Nav
+
+<h3>Nuevo Vehículo</h3>
+
+<EditForm Model="vehiculo" OnValidSubmit="Save">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label>Cliente:</label>
+        <InputSelect class="form-control" @bind-Value="vehiculo.IdCliente">
+            <option value="">-- Seleccione un cliente --</option>
+            @foreach (var c in clientes)
+            {
+                <option value="@c.IdCliente">@c.Nombre</option>
+            }
+        </InputSelect>
+    </div>
+
+    <div class="mb-3">
+        <label>Placa:</label>
+        <InputText class="form-control" @bind-Value="vehiculo.Placa" />
+    </div>
+
+    <div class="mb-3">
+        <label>Marca:</label>
+        <InputText class="form-control" @bind-Value="vehiculo.Marca" />
+    </div>
+
+    <div class="mb-3">
+        <label>Modelo:</label>
+        <InputText class="form-control" @bind-Value="vehiculo.Modelo" />
+    </div>
+
+    <div class="mb-3">
+        <label>Tipo:</label>
+        <InputText class="form-control" @bind-Value="vehiculo.Tipo" />
+    </div>
+
+    <button class="btn btn-primary" type="submit">Guardar</button>
+    <button class="btn btn-secondary" type="button" @onclick="Cancel">Cancelar</button>
+</EditForm>
+
+@code {
+    VehiculoDto vehiculo = new();
+    List<ClienteDTO> clientes = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        clientes = await ClienteService.GetAllAsync();
+    }
+
+    async Task Save()
+    {
+        if (vehiculo.IdCliente == 0)
+        {
+            // Validación simple
+            return;
+        }
+
+        await VehiculoService.CreateAsync(vehiculo);
+        Nav.NavigateTo("/vehiculos");
+    }
+
+    void Cancel() => Nav.NavigateTo("/vehiculos");
+}

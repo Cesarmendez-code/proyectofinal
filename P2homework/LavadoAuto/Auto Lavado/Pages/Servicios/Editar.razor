@@ -1,0 +1,70 @@
+﻿@page "/servicios/edit/{id:int}"
+@using Auto_Lavado.Frontend
+@using LavadoAuto.Aplication.Dtos
+@inject ServicioService ServicioService
+@inject NavigationManager Nav
+
+<h3>Editar Servicio</h3>
+
+@if (servicio == null)
+{
+    <p>Cargando servicio...</p>
+}
+else
+{
+    <EditForm Model="servicio" OnValidSubmit="Save">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label>Nombre:</label>
+            <InputText class="form-control" @bind-Value="servicio.Nombre" />
+        </div>
+
+        <div class="mb-3">
+            <label>Tipo:</label>
+            <InputText class="form-control" @bind-Value="servicio.Tipo" />
+        </div>
+
+        <div class="mb-3">
+            <label>Precio:</label>
+            <InputNumber class="form-control" @bind-Value="servicio.Precio" />
+        </div>
+
+        <div class="mb-3">
+            <label>Duración Estimada (HH:MM):</label>
+            <InputText type="time" class="form-control" @bind-Value="duracionString" />
+        </div>
+
+        <button class="btn btn-primary" type="submit">Guardar Cambios</button>
+        <button class="btn btn-secondary" type="button" @onclick="Cancel">Cancelar</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int id { get; set; }
+    ServicioDto? servicio;
+    string duracionString = "00:00";
+
+    protected override async Task OnInitializedAsync()
+    {
+        servicio = await ServicioService.GetByIdAsync(id);
+        if (servicio != null)
+        {
+            duracionString = servicio.DuracionEstimada.ToString(@"hh\:mm");
+        }
+    }
+
+    async Task Save()
+    {
+        if (TimeSpan.TryParse(duracionString, out var duracion))
+        {
+            servicio.DuracionEstimada = duracion;
+        }
+
+        await ServicioService.UpdateAsync(id, servicio);
+        Nav.NavigateTo("/servicios");
+    }
+
+    void Cancel() => Nav.NavigateTo("/servicios");
+}

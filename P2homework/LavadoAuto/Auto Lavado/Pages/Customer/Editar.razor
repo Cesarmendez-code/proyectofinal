@@ -1,0 +1,55 @@
+﻿@page "/clientes/edit/{id:int}"
+@using Auto_Lavado.Frontend
+@using LavadoAuto.Aplication.Dtos
+@inject ClienteService ClienteService
+@inject NavigationManager Nav
+
+<h3>Editar Cliente</h3>
+
+@if (cliente == null)
+{
+    <p>Cargando cliente...</p>
+}
+else
+{
+    <EditForm Model="cliente" OnValidSubmit="Save">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label>Nombre:</label>
+            <InputText class="form-control" @bind-Value="cliente.Nombre" />
+        </div>
+
+        <div class="mb-3">
+            <label>Teléfono:</label>
+            <InputText class="form-control" @bind-Value="cliente.Telefono" />
+        </div>
+
+        <div class="mb-3">
+            <label>Puntos Fidelidad:</label>
+            <InputText class="form-control" @bind-Value="cliente.PuntosFidelidad" />
+        </div>
+
+        <button class="btn btn-primary" type="submit">Guardar Cambios</button>
+        <button class="btn btn-secondary" type="button" @onclick="Cancel">Cancelar</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int id { get; set; }
+    ClienteDTO? cliente;
+
+    protected override async Task OnInitializedAsync()
+    {
+        cliente = await ClienteService.GetByIdAsync(id);
+    }
+
+    async Task Save()
+    {
+        await ClienteService.UpdateAsync(id, cliente);
+        Nav.NavigateTo("/clientes");
+    }
+
+    void Cancel() => Nav.NavigateTo("/clientes");
+}

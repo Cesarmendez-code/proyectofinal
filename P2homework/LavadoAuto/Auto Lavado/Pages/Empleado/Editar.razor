@@ -1,0 +1,55 @@
+﻿@page "/empleados/edit/{id:int}"
+@using Auto_Lavado.Frontend
+@using LavadoAuto.Aplication.Dtos
+@inject EmpleadoService EmpleadoService
+@inject NavigationManager Nav
+
+<h3>Editar Empleado</h3>
+
+@if (empleado == null)
+{
+    <p>Cargando empleado...</p>
+}
+else
+{
+    <EditForm Model="empleado" OnValidSubmit="Save">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label>Nombre:</label>
+            <InputText class="form-control" @bind-Value="empleado.Nombre" />
+        </div>
+
+        <div class="mb-3">
+            <label>Puesto:</label>
+            <InputText class="form-control" @bind-Value="empleado.Puesto" />
+        </div>
+
+        <div class="mb-3">
+            <label>Sueldo Por Hora:</label>
+            <InputNumber class="form-control" @bind-Value="empleado.SueldoPorHora" />
+        </div>
+
+        <button class="btn btn-primary" type="submit">Guardar Cambios</button>
+        <button class="btn btn-secondary" type="button" @onclick="Cancel">Cancelar</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int id { get; set; }
+    EmpleadoDto? empleado;
+
+    protected override async Task OnInitializedAsync()
+    {
+        empleado = await EmpleadoService.GetByIdAsync(id);
+    }
+
+    async Task Save()
+    {
+        await EmpleadoService.UpdateAsync(id, empleado);
+        Nav.NavigateTo("/empleados");
+    }
+
+    void Cancel() => Nav.NavigateTo("/empleados");
+}
